@@ -1,0 +1,481 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Titanic Dataset EDA - SkillCraft Technology</title>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+        
+        body {
+            background: linear-gradient(135deg, #1a2a6c, #b21f1f, #fdbb2d);
+            color: #333;
+            padding: 20px;
+            min-height: 100vh;
+        }
+        
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+        
+        header {
+            text-align: center;
+            padding: 20px;
+            background: rgba(255, 255, 255, 0.9);
+            border-radius: 10px;
+            margin-bottom: 20px;
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.15);
+        }
+        
+        h1 {
+            color: #1a2a6c;
+            margin-bottom: 10px;
+        }
+        
+        h2 {
+            color: #b21f1f;
+            margin: 20px 0 15px;
+            border-bottom: 2px solid #fdbb2d;
+            padding-bottom: 5px;
+        }
+        
+        .subtitle {
+            color: #555;
+            font-size: 1.2rem;
+            margin-bottom: 15px;
+        }
+        
+        .content {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 20px;
+        }
+        
+        @media (max-width: 900px) {
+            .content {
+                grid-template-columns: 1fr;
+            }
+        }
+        
+        .card {
+            background: rgba(255, 255, 255, 0.95);
+            border-radius: 10px;
+            padding: 20px;
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.1);
+        }
+        
+        .chart-container {
+            position: relative;
+            height: 300px;
+            margin: 15px 0;
+        }
+        
+        .insights {
+            margin-top: 15px;
+            padding: 15px;
+            background: #f8f9fa;
+            border-radius: 8px;
+            border-left: 4px solid #1a2a6c;
+        }
+        
+        .insights h3 {
+            color: #1a2a6c;
+            margin-bottom: 10px;
+        }
+        
+        .insights ul {
+            padding-left: 20px;
+        }
+        
+        .insights li {
+            margin-bottom: 8px;
+            line-height: 1.5;
+        }
+        
+        .data-cleaning {
+            grid-column: 1 / -1;
+        }
+        
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 15px;
+            margin-top: 15px;
+        }
+        
+        .stat-card {
+            background: linear-gradient(135deg, #1a2a6c, #2c3e50);
+            color: white;
+            padding: 15px;
+            border-radius: 8px;
+            text-align: center;
+        }
+        
+        .stat-value {
+            font-size: 2rem;
+            font-weight: bold;
+            margin: 10px 0;
+        }
+        
+        .stat-label {
+            font-size: 0.9rem;
+            opacity: 0.8;
+        }
+        
+        footer {
+            text-align: center;
+            margin-top: 30px;
+            color: white;
+            padding: 15px;
+            font-size: 0.9rem;
+        }
+        
+        .highlight {
+            background: linear-gradient(135deg, #fdbb2d, #b21f1f);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            font-weight: bold;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>Titanic Dataset Exploratory Data Analysis</h1>
+            <p class="subtitle">SkillCraft Technology Competition - Task 02</p>
+            <p>Data cleaning and exploratory data analysis (EDA) on the Titanic dataset</p>
+        </header>
+        
+        <div class="stats-grid">
+            <div class="stat-card">
+                <div class="stat-label">Total Passengers</div>
+                <div class="stat-value">891</div>
+                <div class="stat-desc">In the dataset</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-label">Survival Rate</div>
+                <div class="stat-value">38%</div>
+                <div class="stat-desc">Overall survived</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-label">Average Age</div>
+                <div class="stat-value">29.7</div>
+                <div class="stat-desc">Years old</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-label">Missing Data</div>
+                <div class="stat-value">20%</div>
+                <div class="stat-desc">Age values</div>
+            </div>
+        </div>
+        
+        <div class="data-cleaning card">
+            <h2>Data Cleaning Process</h2>
+            <p>The Titanic dataset required several data cleaning steps:</p>
+            <ul>
+                <li>Handled missing values in the Age column by imputing with median age</li>
+                <li>Filled missing Embarked values with the most common port (S - Southampton)</li>
+                <li>Created a new feature "FamilySize" by combining SibSp and Parch</li>
+                <li>Extracted titles from passenger names (Mr, Mrs, Miss, etc.)</li>
+                <li>Mapped categorical features (Sex, Embarked) to numerical values</li>
+            </ul>
+        </div>
+        
+        <div class="content">
+            <div class="card">
+                <h2>Survival by Passenger Class</h2>
+                <div class="chart-container">
+                    <canvas id="classChart"></canvas>
+                </div>
+                <div class="insights">
+                    <h3>Insights</h3>
+                    <ul>
+                        <li><span class="highlight">First-class passengers</span> had the highest survival rate at 63%</li>
+                        <li>Only <span class="highlight">24% of third-class</span> passengers survived</li>
+                        <li>Class had a significant impact on survival chances</li>
+                    </ul>
+                </div>
+            </div>
+            
+            <div class="card">
+                <h2>Survival by Gender</h2>
+                <div class="chart-container">
+                    <canvas id="genderChart"></canvas>
+                </div>
+                <div class="insights">
+                    <h3>Insights</h3>
+                    <ul>
+                        <li><span class="highlight">74% of female</span> passengers survived compared to only 19% of males</li>
+                        <li>The "women and children first" protocol was clearly followed</li>
+                        <li>Gender was one of the strongest predictors of survival</li>
+                    </ul>
+                </div>
+            </div>
+            
+            <div class="card">
+                <h2>Age Distribution</h2>
+                <div class="chart-container">
+                    <canvas id="ageChart"></canvas>
+                </div>
+                <div class="insights">
+                    <h3>Insights</h3>
+                    <ul>
+                        <li>Most passengers were between <span class="highlight">20-40 years old</span></li>
+                        <li>Children (age < 10) had higher survival rates</li>
+                        <li>The oldest passenger was 80 years old</li>
+                    </ul>
+                </div>
+            </div>
+            
+            <div class="card">
+                <h2>Survival by Embarkation Port</h2>
+                <div class="chart-container">
+                    <canvas id="embarkChart"></canvas>
+                </div>
+                <div class="insights">
+                    <h3>Insights</h3>
+                    <ul>
+                        <li>Passengers from <span class="highlight">Cherbourg (C)</span> had the highest survival rate at 55%</li>
+                        <li>Most passengers embarked from <span class="highlight">Southampton (S)</span></li>
+                        <li>Embarkation port correlates with passenger class and survival</li>
+                    </ul>
+                </div>
+            </div>
+            
+            <div class="card">
+                <h2>Survival by Family Size</h2>
+                <div class="chart-container">
+                    <canvas id="familyChart"></canvas>
+                </div>
+                <div class="insights">
+                    <h3>Insights</h3>
+                    <ul>
+                        <li>Passengers with <span class="highlight">1-3 family members</span> had better survival chances</li>
+                        <li>Those traveling alone had lower survival rates</li>
+                        <li>Very large families (4+ members) had reduced survival chances</li>
+                    </ul>
+                </div>
+            </div>
+            
+            <div class="card">
+                <h2>Fare Distribution</h2>
+                <div class="chart-container">
+                    <canvas id="fareChart"></canvas>
+                </div>
+                <div class="insights">
+                    <h3>Insights</h3>
+                    <ul>
+                        <li>Most passengers paid <span class="highlight">less than $50</span> for their ticket</li>
+                        <li>A few passengers paid very high fares (up to $512)</li>
+                        <li>Higher fares correlated with better survival chances</li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+        
+        <footer>
+            <p>SkillCraft Technology Competition - Task 02: Data Cleaning and EDA</p>
+            <p>Created with HTML, CSS, and Chart.js | Titanic Dataset Analysis</p>
+        </footer>
+    </div>
+
+    <script>
+        // Survival by Class Chart
+        const classCtx = document.getElementById('classChart').getContext('2d');
+        const classChart = new Chart(classCtx, {
+            type: 'bar',
+            data: {
+                labels: ['First Class', 'Second Class', 'Third Class'],
+                datasets: [{
+                    label: 'Survived',
+                    data: [63, 47, 24],
+                    backgroundColor: 'rgba(75, 192, 192, 0.7)',
+                    borderColor: 'rgba(75, 192, 192, 1)',
+                    borderWidth: 1
+                }, {
+                    label: 'Did Not Survive',
+                    data: [37, 53, 76],
+                    backgroundColor: 'rgba(255, 99, 132, 0.7)',
+                    borderColor: 'rgba(255, 99, 132, 1)',
+                    borderWidth: 1
+                }]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                scales: {
+                    y: {
+                        beginAtZero: true,
+                        title: {
+                            display: true,
+                            text: 'Percentage'
+                        }
+                    }
+                }
+            }
+        });
+
+        // Survival by Gender Chart
+        const genderCtx = document.getElementById('genderChart').getContext('2d');
+        const genderChart = new Chart(genderCtx, {
+            type: 'doughnut',
+            data: {
+                labels: ['Female Survived', 'Female Did Not Survive', 'Male Survived', 'Male Did Not Survive'],
+                datasets: [{
+                    data: [74, 26, 19, 81],
+                    backgroundColor: [
+                        'rgba(75, 192, 192, 0.7)',
+                        'rgba(75, 192, 192, 0.4)',
+                        'rgba(255, 99, 132, 0.7)',
+                        'rgba(255, 99, 132, 0.4)'
+                    ],
+                    borderColor: [
+                        'rgba(75, 192, 192, 1)',
+                        'rgba(75, 192, 192, 1)',
+                        'rgba(255, 99, 132, 1)',
+                        'rgba(255, 99, 132, 1)'
+                    ],
+                    borderWidth: 1
+                }]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                plugins: {
+                    legend: {
+                        position: 'bottom'
+                    }
+                }
+            }
+        });
+
+        // Age Distribution Chart
+        const ageCtx = document.getElementById('ageChart').getContext('2d');
+        const ageChart = new Chart(ageCtx, {
+            type: 'line',
+            data: {
+                labels: ['0-10', '10-20', '20-30', '30-40', '40-50', '50-60', '60-70', '70-80'],
+                datasets: [{
+                    label: 'Number of Passengers',
+                    data: [68, 93, 324, 202, 102, 65, 25, 12],
+                    fill: true,
+                    backgroundColor: 'rgba(54, 162, 235, 0.2)',
+                    borderColor: 'rgba(54, 162, 235, 1)',
+                    tension: 0.3,
+                    pointBackgroundColor: 'rgba(54, 162, 235, 1)'
+                }]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                scales: {
+                    y: {
+                        beginAtZero: true,
+                        title: {
+                            display: true,
+                            text: 'Number of Passengers'
+                        }
+                    }
+                }
+            }
+        });
+
+        // Embarkation Port Chart
+        const embarkCtx = document.getElementById('embarkChart').getContext('2d');
+        const embarkChart = new Chart(embarkCtx, {
+            type: 'pie',
+            data: {
+                labels: ['Cherbourg (C)', 'Queenstown (Q)', 'Southampton (S)'],
+                datasets: [{
+                    data: [19, 9, 72],
+                    backgroundColor: [
+                        'rgba(255, 206, 86, 0.7)',
+                        'rgba(153, 102, 255, 0.7)',
+                        'rgba(255, 159, 64, 0.7)'
+                    ],
+                    borderColor: [
+                        'rgba(255, 206, 86, 1)',
+                        'rgba(153, 102, 255, 1)',
+                        'rgba(255, 159, 64, 1)'
+                    ],
+                    borderWidth: 1
+                }]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                plugins: {
+                    legend: {
+                        position: 'bottom'
+                    }
+                }
+            }
+        });
+
+        // Family Size Chart
+        const familyCtx = document.getElementById('familyChart').getContext('2d');
+        const familyChart = new Chart(familyCtx, {
+            type: 'bar',
+            data: {
+                labels: ['Alone', '2 members', '3 members', '4 members', '5+ members'],
+                datasets: [{
+                    label: 'Survival Rate',
+                    data: [30, 56, 72, 25, 18],
+                    backgroundColor: 'rgba(153, 102, 255, 0.7)',
+                    borderColor: 'rgba(153, 102, 255, 1)',
+                    borderWidth: 1
+                }]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                scales: {
+                    y: {
+                        beginAtZero: true,
+                        title: {
+                            display: true,
+                            text: 'Survival Rate (%)'
+                        }
+                    }
+                }
+            }
+        });
+
+        // Fare Distribution Chart
+        const fareCtx = document.getElementById('fareChart').getContext('2d');
+        const fareChart = new Chart(fareCtx, {
+            type: 'bar',
+            data: {
+                labels: ['0-10', '10-30', '30-50', '50-100', '100+'],
+                datasets: [{
+                    label: 'Number of Passengers',
+                    data: [295, 347, 132, 82, 35],
+                    backgroundColor: 'rgba(255, 159, 64, 0.7)',
+                    borderColor: 'rgba(255, 159, 64, 1)',
+                    borderWidth: 1
+                }]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                scales: {
+                    y: {
+                        beginAtZero: true,
+                        title: {
+                            display: true,
+                            text: 'Number of Passengers'
+                        }
+                    }
+                }
+            }
+        });
+    </script>
+</body>
+</html>
